@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Willow's Quest" />
+  <meta name="theme-color" content="#3d2f5a" />
+  <title>Willow's Enchanted Forest</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-bleed Enchanted Forest Stage -->
+    <main id="stage" class="stage" data-time="morning" aria-label="Enchanted Forest Scene">
+      <!-- Backdrop layers for smooth walking crossfade & subtle parallax -->
+      <div id="backdrop-a" class="backdrop is-active"></div>
+      <div id="backdrop-b" class="backdrop"></div>
+
+      <!-- Time-of-day atmospheric wash & soft sunbeams -->
+      <div class="stage-atmosphere" aria-hidden="true"></div>
+      <div class="stage-vignette" aria-hidden="true"></div>
+
+      <!-- Persistent physical clearing transformation overlays -->
+      <div id="world-fx-layer" class="world-fx-layer" aria-hidden="true"></div>
+
+      <!-- Subtle hidden discovery secret spot -->
+      <div id="secret-layer" class="secret-layer"></div>
+
+      <!-- Interactive objects & forest friends layer -->
+      <div id="objects-layer" class="objects-layer"></div>
+
+      <!-- Finale friends layer (celebrating around cauldron) -->
+      <div id="friends-layer" class="friends-layer" aria-hidden="true"></div>
+
+      <!-- Little Good Witch character (tap for Magic Lantern Pulse!) -->
+      <button id="witch-actor" class="witch-actor" type="button" aria-label="Willow the little witch — tap for magic pulse" title="Tap Willow for a magic lantern pulse">
+        <span class="ground-shadow witch-shadow" aria-hidden="true"></span>
+        <img id="witch-img" src="assets/sprites/witch.png" alt="Little good witch Willow" draggable="false" />
+        <span id="carried-slot" class="carried-slot" aria-hidden="true"></span>
+      </button>
+
+      <!-- Layered foreground fern silhouettes for storybook depth -->
+      <div class="foreground-frame" aria-hidden="true">
+        <svg class="foreground-fern foreground-fern-left" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M-20 220 C12 168 38 118 82 54 C66 100 58 148 56 220 Z" fill="#1e2a20" opacity="0.72"/>
+          <path d="M-12 220 C34 176 76 144 134 106 C100 144 76 178 62 220 Z" fill="#253626" opacity="0.64"/>
+          <path d="M24 220 C68 188 122 172 190 158 C142 184 106 202 82 220 Z" fill="#19231b" opacity="0.68"/>
+          <path d="M52 104 Q72 86 92 84 Q72 98 58 116" fill="#2e452e" opacity="0.66"/>
+          <path d="M36 134 Q60 116 86 116 Q60 130 42 146" fill="#2e452e" opacity="0.66"/>
+          <path d="M18 164 Q48 148 76 150 Q46 164 26 178" fill="#253626" opacity="0.7"/>
+        </svg>
+        <svg class="foreground-fern foreground-fern-right" viewBox="0 0 260 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M280 220 C248 168 222 118 178 54 C194 100 202 148 204 220 Z" fill="#1e2a20" opacity="0.72"/>
+          <path d="M272 220 C226 176 184 144 126 106 C160 144 184 178 198 220 Z" fill="#253626" opacity="0.64"/>
+          <path d="M236 220 C192 188 138 172 70 158 C118 184 154 202 178 220 Z" fill="#19231b" opacity="0.68"/>
+          <path d="M208 104 Q188 86 168 84 Q188 98 202 116" fill="#2e452e" opacity="0.66"/>
+          <path d="M224 134 Q200 116 174 116 Q200 130 218 146" fill="#2e452e" opacity="0.66"/>
+          <path d="M242 164 Q212 148 184 150 Q214 164 234 178" fill="#253626" opacity="0.7"/>
+        </svg>
+      </div>
+
+      <!-- Progressive magic particle, ambient, & Pip firefly canvas (60fps) -->
+      <canvas id="magic-canvas" class="magic-canvas" aria-hidden="true"></canvas>
+
+      <!-- Active Stop 5 Cauldron Brewing Keepsake Tray -->
+      <div id="brew-tray" class="brew-tray hidden" aria-label="Toss your keepsakes into the cauldron"></div>
+
+      <!-- Branching Path Wooden Signposts Overlay (Option A) -->
+      <div id="fork-overlay" class="fork-overlay hidden" role="dialog" aria-label="Choose your next path">
+        <div id="trail-map-strip" class="trail-map-strip" aria-label="Forest trail map"></div>
+        <div class="fork-heading">Where should Willow walk next?</div>
+        <div id="fork-choices" class="fork-choices"></div>
+      </div>
+
+      <!-- Calm Carved-Wood & Parchment Top Expedition Bar -->
+      <header class="hud-top">
+        <div class="hud-left">
+          <div id="trail-progress" class="trail-progress" aria-label="Quest progress"></div>
+          <div id="keepsake-strip" class="keepsake-strip" aria-label="Keepsake charm cord"></div>
+          <div id="secret-counter" class="secret-counter" aria-label="Hidden secrets found" title="Tap Willow for a magic lantern pulse to spot hidden sparkles">
+            <span class="secret-star" aria-hidden="true">★</span>
+            <span id="secret-count-text">0/5</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <span id="mode-pill" class="mode-pill hidden">Forest Remix</span>
+          <button id="btn-pulse" class="hud-btn" type="button" aria-label="Magic lantern pulse" title="Reveal hidden forest sparkles">
+            <span class="hud-icon">✦</span>
+          </button>
+          <button id="btn-music" class="hud-btn" type="button" aria-label="Toggle music" title="Music On/Off">
+            <span class="hud-icon" id="music-icon">♪</span>
+          </button>
+          <button id="btn-reset" class="hud-btn hud-btn-subtle" type="button" aria-label="Hold to restart quest" title="Hold 1 second to restart">
+            <span class="hud-icon">↺</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Cozy Spellbook Prompt Bar with Tactile Word-Tap Chips -->
+      <section id="spellbook-wrap" class="spellbook-wrap hidden" aria-live="polite">
+        <div id="spellbook-card" class="spellbook-card">
+          <div class="spellbook-badge" id="scene-badge">Stop 1 of 5</div>
+          <p id="spellbook-prompt" class="spellbook-prompt"></p>
+          <div id="spell-tier-dots" class="spell-tier-dots" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- Subtle parent reset / discovery toast -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </main>
+
+    <!-- Title Screen Overlay -->
+    <div id="title-screen" class="overlay-screen">
+      <div class="storybook-panel">
+        <div class="title-witch-wrap">
+          <img src="assets/sprites/witch.png" alt="Willow the little good witch" class="title-witch" draggable="false" />
+        </div>
+        <div class="title-copy">
+          <p class="eyebrow">An Enchanted Reading Adventure</p>
+          <h1 class="game-title">Willow's Enchanted Forest</h1>
+          <p class="game-subtitle">
+            Walk through the cozy woods, tap each word as you read, and gather keepsakes for the Friendship Spell.
+          </p>
+          <div class="title-actions">
+            <button id="btn-start" class="btn-primary" type="button">Begin Quest</button>
+            <button id="btn-continue" class="btn-primary hidden" type="button">Continue Quest</button>
+            <button id="btn-new-from-title" class="btn-secondary hidden" type="button">Start Over</button>
+            <button id="btn-remix-from-title" class="btn-secondary hidden" type="button">New Forest Quest</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Friendship Spell Finale Celebration Overlay -->
+    <div id="finale-screen" class="overlay-screen hidden">
+      <div class="storybook-panel finale-panel">
+        <p class="eyebrow">Friendship Spell Complete!</p>
+        <h2 class="game-title finale-title">Hooray, Little Witch!</h2>
+        <p id="finale-message" class="game-subtitle">
+          The whole enchanted forest is glowing with warm purple starlight, and all your woodland friends came to celebrate!
+        </p>
+        <div id="finale-stats" class="finale-stats"></div>
+        <div id="finale-satchel" class="finale-satchel"></div>
+        <div class="title-actions">
+          <button id="btn-play-remix" class="btn-primary" type="button">New Forest Quest</button>
+          <button id="btn-replay-story" class="btn-secondary" type="button">Replay Story</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/magic.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
